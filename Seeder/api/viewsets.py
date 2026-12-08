@@ -5,6 +5,8 @@ from rest_framework import viewsets
 from rest_framework import mixins as rf_mixins
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from source.seed_operations import locked_source
+
 from . import serializers
 
 
@@ -30,6 +32,13 @@ class SeedViewSet(viewsets.GenericViewSet, rf_mixins.RetrieveModelMixin,
     """
     serializer_class = serializers.SeedSerializer
     queryset = source.models.Seed.objects.all()
+
+    def update(self, request, *args, **kwargs):
+        source_id = self.get_object().source_id
+        with locked_source(source_id):
+            # UpdateModelMixin re-reads the seed before validation and saving.
+            self.queryset = self.get_queryset().filter(source_id=source_id)
+            return super().update(request, *args, **kwargs)
 
 
 class BlacklistViewSet(viewsets.GenericViewSet, rf_mixins.RetrieveModelMixin,

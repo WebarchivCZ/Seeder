@@ -349,17 +349,18 @@ msgid "Links"
 msgstr "Odkazy"
 
 #: contracts/templates/contract.html:118 contracts/templates/contract.html:136
-#: source/templates/edit_seed.html:9 source/templates/edit_seed.html:23
+#: source/templates/edit_seed.html:18 source/templates/edit_seed.html:30
+#: source/templates/edit_seed.html:55
 msgid "Delete"
 msgstr "Smazat"
 
-#: contracts/templates/contract.html:131 source/templates/edit_seed.html:16
-#: source/templates/source.html:217
+#: contracts/templates/contract.html:131
+#: source/templates/source.html:237
 msgid "Proceed with deletion?"
 msgstr "Pokračovat se smazáním?"
 
 #: contracts/templates/contract.html:140 harvests/templates/calendar.html:51
-#: source/templates/edit_seed.html:28 source/templates/source.html:228
+#: source/templates/source.html:16 source/templates/source.html:248
 #: templates/base.html:204
 msgid "Close"
 msgstr "Zavřít"
@@ -1435,9 +1436,30 @@ msgstr "Možné duplicity"
 msgid "Sorry, we could not find any duplicities"
 msgstr "Duplicity nenalezeny"
 
-#: source/templates/edit_seed.html:19
-msgid "If you proceed the seed will be deleted forever."
-msgstr "Pokud budete pokračovat, semínko bude navždy smazáno."
+#: source/templates/edit_seed.html:22 source/views.py:262
+msgid "The source's last seed cannot be deleted. Add another seed and select the main seed first."
+msgstr "Poslední semínko zdroje nelze smazat. Nejprve přidejte jiné semínko a zvolte hlavní."
+
+#: source/templates/edit_seed.html:24 source/views.py:266
+msgid "The main seed cannot be deleted. Select another main seed first."
+msgstr "Hlavní semínko nelze smazat. Nejprve zvolte jiné hlavní semínko."
+
+#: source/templates/edit_seed.html:44
+msgid "Delete seed?"
+msgstr "Smazat semínko?"
+
+#: source/templates/edit_seed.html:47
+#, python-format
+msgid "The seed “%(url)s” will be permanently deleted. This action cannot be undone."
+msgstr "Semínko „%(url)s“ bude trvale smazáno. Tuto akci nelze vrátit."
+
+#: source/templates/edit_seed.html:52
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: source/views.py:282
+msgid "The seed was deleted."
+msgstr "Semínko bylo smazáno."
 
 #: source/templates/source.html:41
 msgid ""

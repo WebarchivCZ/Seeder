@@ -1,34 +1,69 @@
 {% extends "edit_form.html" %}
-{% load i18n %}
+{% load i18n static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'source/seed_deletion.css' %}">
+{% endblock %}
 
 {% block page_header %}
-{{ block.super }}
-{% if user.is_superuser %}
-<a href="" class="btn btn-primary btn-danger" data-toggle="modal" data-target="#seedDeleteModal"
-    style="margin-left: 2rem">
-    {% trans 'Delete' %}
-</a>
-<div class="modal fade" id="seedDeleteModal" tabindex="-1" role="dialog" aria-labelledby="seedDeleteModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="seedDeleteModalLabel">{% trans 'Proceed with deletion?' %}</h5>
-            </div>
-            <div class="modal-body">
-                <p>{% trans 'If you proceed the seed will be deleted forever.' %}</p>
+    <span class="seed-edit-heading">{{ block.super }}</span>
+{% endblock %}
 
-                <form method="post" action="{% url 'source:seed_delete' pk=seed.pk %}">
-                    {% csrf_token %}
-                    <input class="btn btn-block btn-danger" type="submit" value="{% trans 'Delete' %}" />
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-success"
-                    data-dismiss="modal">{% trans 'Close' %}</button>
+{% block content %}
+    {% if user.is_authenticated and user.is_active and seed_delete_target %}
+        <div class="seed-delete-action">
+            {% if seed_delete_reason %}
+                <button type="button" class="btn btn-danger" disabled aria-describedby="seed-delete-reason">
+                    {% trans 'Delete' %}
+                </button>
+                <p class="help-block" id="seed-delete-reason">
+                    {% if seed_delete_reason == 'last_seed' %}
+                        {% trans "The source's last seed cannot be deleted. Add another seed and select the main seed first." %}
+                    {% elif seed_delete_reason == 'main_seed' %}
+                        {% trans 'The main seed cannot be deleted. Select another main seed first.' %}
+                    {% endif %}
+                </p>
+            {% else %}
+                <button type="button" class="btn btn-danger" id="seed-delete-trigger"
+                        aria-haspopup="dialog" aria-controls="seedDeleteModal">
+                    {% trans 'Delete' %}
+                </button>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {{ block.super }}
+
+    {% if user.is_authenticated and user.is_active and seed_delete_target and not seed_delete_reason %}
+        <div class="modal" id="seedDeleteModal" tabindex="-1" role="dialog" aria-modal="true"
+             aria-labelledby="seed-delete-title" aria-describedby="seed-delete-description">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title" id="seed-delete-title">{% trans 'Delete seed?' %}</h2>
+                    </div>
+                    <div class="modal-body">
+                        <p id="seed-delete-description">{% blocktrans with url=seed_delete_target.url %}The seed “{{ url }}” will be permanently deleted. This action cannot be undone.{% endblocktrans %}</p>
+                    </div>
+                    <form id="seed-delete-form" class="modal-footer" method="post" action="{% url 'source:seed_delete' pk=seed_delete_target.pk %}">
+                        {% csrf_token %}
+                        <button type="button" class="btn btn-default" id="seed-delete-cancel" data-dismiss="modal">
+                            {% trans 'Cancel' %}
+                        </button>
+                        <button type="submit" class="btn btn-danger" id="seed-delete-confirm">
+                            {% trans 'Delete' %}
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
-    </div>
-</div>
-{% endif %}
-{% endblock page_header %}
+    {% endif %}
+{% endblock %}
+
+{% block extrajs %}
+    {{ block.super }}
+    {% if user.is_authenticated and user.is_active and seed_delete_target and not seed_delete_reason %}
+        <script src="{% static 'source/seed_deletion.js' %}"></script>
+    {% endif %}
+{% endblock %}

@@ -350,17 +350,18 @@ msgid "Links"
 msgstr "Links"
 
 #: contracts/templates/contract.html:118 contracts/templates/contract.html:136
-#: source/templates/edit_seed.html:9 source/templates/edit_seed.html:23
+#: source/templates/edit_seed.html:18 source/templates/edit_seed.html:30
+#: source/templates/edit_seed.html:55
 msgid "Delete"
 msgstr "Delete"
 
-#: contracts/templates/contract.html:131 source/templates/edit_seed.html:16
-#: source/templates/source.html:217
+#: contracts/templates/contract.html:131
+#: source/templates/source.html:237
 msgid "Proceed with deletion?"
 msgstr "Proceed with deletion?"
 
 #: contracts/templates/contract.html:140 harvests/templates/calendar.html:51
-#: source/templates/edit_seed.html:28 source/templates/source.html:228
+#: source/templates/source.html:16 source/templates/source.html:248
 #: templates/base.html:204
 msgid "Close"
 msgstr "Close"
@@ -1439,9 +1440,30 @@ msgstr "Potential duplicities"
 msgid "Sorry, we could not find any duplicities"
 msgstr "Sorry, we could not find any duplicities"
 
-#: source/templates/edit_seed.html:19
-msgid "If you proceed the seed will be deleted forever."
-msgstr "If you proceed the seed will be deleted forever."
+#: source/templates/edit_seed.html:22 source/views.py:262
+msgid "The source's last seed cannot be deleted. Add another seed and select the main seed first."
+msgstr "The source's last seed cannot be deleted. Add another seed and select the main seed first."
+
+#: source/templates/edit_seed.html:24 source/views.py:266
+msgid "The main seed cannot be deleted. Select another main seed first."
+msgstr "The main seed cannot be deleted. Select another main seed first."
+
+#: source/templates/edit_seed.html:44
+msgid "Delete seed?"
+msgstr "Delete seed?"
+
+#: source/templates/edit_seed.html:47
+#, python-format
+msgid "The seed “%(url)s” will be permanently deleted. This action cannot be undone."
+msgstr "The seed “%(url)s” will be permanently deleted. This action cannot be undone."
+
+#: source/templates/edit_seed.html:52
+msgid "Cancel"
+msgstr "Cancel"
+
+#: source/views.py:282
+msgid "The seed was deleted."
+msgstr "The seed was deleted."
 
 #: source/templates/source.html:41
 msgid ""

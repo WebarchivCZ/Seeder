@@ -4,7 +4,13 @@
 {% block title %} {{ source }} {% endblock %}
 {% block page_header %} {{ source }}{% endblock %}
 
+{% block page_messages %}
+    {% include 'seed_deletion_messages.html' with show_other_messages=True %}
+{% endblock %}
+
 {% block extrahead %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'source/seed_deletion.css' %}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/blueimp-gallery/2.15.2/css/blueimp-gallery.min.css"/>
     <link rel="stylesheet" href="{% static 'css/bootstrap-image-gallery.min.css' %}">
 {% endblock %}

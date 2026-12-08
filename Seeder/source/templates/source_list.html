@@ -1,0 +1,17 @@
+{% extends 'filtered_list.html' %}
+{% load i18n static %}
+
+{% block extrahead %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'source/seed_deletion.css' %}">
+{% endblock %}
+
+{% block page_messages %}
+    {% include 'seed_deletion_messages.html' with messages=seed_deletion_feedback %}
+{% endblock %}
+
+{% block results_table %}
+    <div class="table-responsive source-list-results" role="region" aria-label="{% trans 'Sources' %}" tabindex="0">
+        {{ block.super }}
+    </div>
+{% endblock %}

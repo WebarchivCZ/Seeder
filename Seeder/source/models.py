@@ -384,10 +384,15 @@ class Source(SearchModel, SlugOrCreateModel, BaseModel):
         :param value: Ordered dict with deserialized fields
         :type value: dict
         """
-        seed = self.main_seed
-        for attr_name, attr_value in value.items():
-            setattr(seed, attr_name, attr_value)
-        seed.save()
+        from .seed_operations import locked_source
+
+        with locked_source(self.pk) as source:
+            seed = source.main_seed
+            if seed is None:
+                raise Seed.DoesNotExist
+            for attr_name, attr_value in value.items():
+                setattr(seed, attr_name, attr_value)
+            seed.save()
 
     @property
     def stripped_main_url(self):
