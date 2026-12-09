@@ -45,6 +45,14 @@ Recommended PR body:
 <Client test acceptance / production status when relevant.>
 ```
 
+## Changelog & Delivery Handoff
+
+- At intake, read [CHANGELOG.md](CHANGELOG.md), the linked issue and its milestone. After implementing and validating a change, compare the final diff with the requirement. In the same PR, propose an entry under `[Unreleased]` if the change affects users, documented behavior, compatibility, security, or operating the service. When merging, keep only the actual scope. Reuse an existing entry for the same change; do not dump commit history. If no entry is needed (for example internal refactoring or test-only work), explain why in the PR.
+- Use only relevant categories: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`. Write one short Czech bullet per real change, leading with the visible effect; link its issue and, once known, its PR. Include migration, configuration, incompatibility, or action needed only when applicable and verified. Keep sensitive data and unpublished security details out of the public record.
+- Before requesting review, run `python ci/check_changelog.py`. The checker validates structure and issue links only. Reviewers verify substance against the final diff and test evidence. A valid entry, a merge, a green check, deployment and client acceptance are separate facts.
+- For a release, reconcile the approved scope with the milestone and verified production revision. Move only shipped entries to `## [X.Y.Z] - YYYY-MM-DD` after confirming production and its actual date. Leave remaining work under `[Unreleased]`; keep released history intact unless correcting a factual error. Delivery 1 maps to [milestone 1.0.13](https://github.com/WebarchivCZ/Seeder/milestone/19).
+- Use the selected changelog entries as the change list for the delivery handoff protocol. Verify test and production revisions, validation and client acceptance from independent evidence; list unverified items, exclusions and pending steps separately. The changelog is not a deployment log or evidence of acceptance. Prepare a draft; publication, deployment and acceptance follow the existing approval process.
+
 ## Test Deployment
 
 - A push to `feature/*` or `master` (including a PR merge into `master`) triggers the build and deployment to the shared test environment. Treat each such push as a test deployment. The pipeline also accepts `feature-*`, but use `feature/` for new branches.
