@@ -1,0 +1,17 @@
+{% load bootstrap3 i18n %}
+
+{% for message in messages %}
+    {% if message.extra_tags == 'seed-deletion-feedback' %}
+        <div class="{{ message|bootstrap_message_classes }}"
+             role="{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}alert{% else %}status{% endif %}">
+            {{ message }}
+        </div>
+    {% elif show_other_messages %}
+        <div class="{{ message|bootstrap_message_classes }} alert-dismissable">
+            <button type="button" class="close" data-dismiss="alert" aria-label="{% trans 'Close' %}">
+                <span aria-hidden="true">&times;</span>
+            </button>
+            {{ message }}
+        </div>
+    {% endif %}
+{% endfor %}

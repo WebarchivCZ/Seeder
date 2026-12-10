@@ -1,7 +1,12 @@
 from django.urls import reverse
 from django.views import View
 from django.views.generic import DetailView
-from django.http.response import HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
+from django.core.exceptions import PermissionDenied
+from django.contrib.auth.decorators import login_required
+from django.template.response import TemplateResponse
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import cache_control
 from django.utils.translation import ugettext_lazy as _
 from django.views.generic.base import TemplateView
 from django.views.generic.edit import FormView
@@ -18,7 +23,7 @@ from publishers import forms as publisher_forms
 from core import generic_views
 from comments.views import CommentViewGeneric
 
-from . import forms, models, tables, field_filters, constants
+from . import forms, models, tables, field_filters, constants, seed_operations
 
 
 def show_publisher_create_form(wizard):
@@ -215,32 +220,73 @@ class SeedAdd(SourceView, generic_views.ObjectMixinFixed, FormView):
     title = _('Add seed')
     template_name = 'add_form.html'
 
+    def post(self, request, *args, **kwargs):
+        with seed_operations.locked_source(kwargs['pk']) as source:
+            if not source.active:
+                raise Http404
+            self.object = source
+            return super().post(request, *args, **kwargs)
+
     def form_valid(self, form):
         seed = form.save(commit=False)
-        seed.source = self.get_object()
+        seed.source = self.object
         seed.save()
-        return HttpResponseRedirect(self.get_object().get_absolute_url())
+        return HttpResponseRedirect(self.object.get_absolute_url())
 
 
+@method_decorator(cache_control(private=True, no_store=True), name='dispatch')
 class SeedEdit(SourceView, generic_views.EditView):
     form_class = forms.SeedEdit
     model = models.Seed
     template_name = "edit_seed.html"
 
-
-class SeedDelete(View, SourceView, ObjectMixinFixed):
-    model = models.Seed
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # A bound ModelForm can change the in-memory instance during validation.
+        target = self.get_object()
+        context['seed_delete_target'] = target
+        context['seed_delete_reason'] = seed_operations.seed_delete_reason(
+            target.source, target.pk,
+        )
+        return context
 
     def post(self, request, *args, **kwargs):
-        s = self.get_object()
-        redirect_url = s.get_absolute_url()
-        if not request.user.is_superuser:
-            self.add_message(
-                _("You dont have permission for deleting seeds"),
-                messages.ERROR)
-            return HttpResponseRedirect(redirect_url)
-        s.delete()
-        self.add_message(_('Seed deleted.'), messages.SUCCESS)
+        with seed_operations.locked_seed(kwargs['pk']) as seed:
+            self.object = seed
+            form = self.get_form()
+            if form.is_valid():
+                return self.form_valid(form)
+            return self.form_invalid(form)
+
+
+@method_decorator(cache_control(private=True, no_store=True), name='dispatch')
+class SeedDelete(View):
+    protection_messages = {
+        seed_operations.LAST_SEED: _(
+            "The source's last seed cannot be deleted. "
+            "Add another seed and select the main seed first."
+        ),
+        seed_operations.MAIN_SEED: _(
+            'The main seed cannot be deleted. Select another main seed first.'
+        ),
+    }
+
+    @method_decorator(login_required)
+    def post(self, request, *args, **kwargs):
+        if not request.user.is_active:
+            raise PermissionDenied
+
+        with seed_operations.locked_seed(kwargs['pk']) as seed:
+            source = seed.source
+            redirect_url = source.get_absolute_url() if source.active else reverse('source:list')
+            reason = seed_operations.seed_delete_reason(source, seed.pk)
+            if reason is None:
+                seed.delete()
+
+        if reason is None:
+            messages.success(request, _('The seed was deleted.'), extra_tags='seed-deletion-feedback')
+        else:
+            messages.error(request, self.protection_messages[reason], extra_tags='seed-deletion-feedback')
         return HttpResponseRedirect(redirect_url)
 
 
@@ -253,10 +299,26 @@ class History(SourceView, generic_views.HistoryView):
 
 class SourceList(SourceView, generic_views.FilteredListView):
     title = _('Sources')
+    template_name = 'source_list.html'
     table_class = tables.SourceTable
     filterset_class = field_filters.SourceFilter
 
     add_link = 'source:add'
+
+    def render_to_response(self, context, **response_kwargs):
+        response = super().render_to_response(context, **response_kwargs)
+        if isinstance(response, TemplateResponse):
+            feedback = []
+            for message in messages.get_messages(self.request):
+                if message.extra_tags == 'seed-deletion-feedback':
+                    feedback.append(message)
+                else:
+                    # Preserve ordinary messages for the next page that renders them.
+                    messages.add_message(
+                        self.request, message.level, message.message, extra_tags=message.extra_tags,
+                    )
+            response.context_data['seed_deletion_feedback'] = feedback
+        return response
 
     def get_df_for_full_export(self):
         from .models import Source

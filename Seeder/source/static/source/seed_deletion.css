@@ -1,0 +1,51 @@
+.seed-edit-heading,
+#seed-delete-description {
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+}
+
+.seed-delete-action {
+    margin-bottom: 15px;
+}
+
+#seed-delete-title {
+    font-size: 18px;
+}
+
+.seed-delete-action .btn-danger,
+#seedDeleteModal .btn-danger {
+    color: #fff;
+    background-color: #b52b27;
+    background-image: none;
+    border-color: #a12421;
+}
+
+.seed-delete-action .btn-danger:enabled:hover,
+.seed-delete-action .btn-danger:focus,
+#seedDeleteModal .btn-danger:hover,
+#seedDeleteModal .btn-danger:focus {
+    background-color: #95231f;
+    border-color: #811d19;
+}
+
+#seed-delete-cancel {
+    border-color: #767676;
+}
+
+.seed-delete-action .btn:focus,
+#seedDeleteModal .btn:focus,
+.source-list-results:focus {
+    outline: 3px solid #222;
+    outline-offset: 2px;
+}
+
+#seedDeleteModal .btn[aria-disabled="true"] {
+    cursor: wait;
+}
+
+@media (max-width: 767px) {
+    .main > .seed-deletion-feedback {
+        /* Reserve room when the fixed navigation wraps to a second row. */
+        margin-top: 50px;
+    }
+}
