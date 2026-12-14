@@ -283,9 +283,6 @@ REST_FRAMEWORK = {
 }
 
 if DEBUG:
-    REST_FRAMEWORK['DEFAULT_PERMISSION_CLASSES'] = [
-        'rest_framework.permissions.AllowAny'
-    ]
     MIDDLEWARE = (
         'core.middleware.ProfilingMiddleware',  # Add profiling at the top
      ) + MIDDLEWARE
